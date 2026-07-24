@@ -124,6 +124,7 @@
       ruffle
       ppsspp
       rpcs3
+      # qemu                                    # https://wiki.nixos.org/wiki/QEMU
       # mullvad                                 # https://wiki.nixos.org/wiki/Mullvad_VPN
       # mullvad-vpn
       # mullvad-browser

@@ -11,14 +11,14 @@
     catppuccin.url      = "github:catppuccin/nix";                        # https://nix.catppuccin.com
     zen-browser.url     = "github:0xc000022070/zen-browser-flake";          # https://wiki.nixos.org/wiki/Zen_Browser
     helium.url          = "github:schembriaiden/helium-browser-nix-flake";
-    # alejandra.url       = "github:kamadorueda/alejandra";
-    # nil.url             = "github:oxalica/nil";
+    alejandra.url       = "github:kamadorueda/alejandra";
+    nil.url             = "github:oxalica/nil";
   };
 
   outputs = {
     self,
     nixpkgs, nixpkgs-stable, home-manager,
-    catppuccin, zen-browser, helium,
+    catppuccin, zen-browser, helium, alejandra, nil,
     ...
   } @ inputs: let
     systems = [
