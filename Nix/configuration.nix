@@ -4,7 +4,10 @@
 {
   imports = [
     ./hardware-configuration.nix                                    # Hardware scan. Do not modify!
-    ./applications.nix                                              # Standalones.
+
+    ./apps.nix                                                      # Standalones.
+    ./apps-unstable.nix                                             # Nightly standalones.
+    # ./mozilla.nix
   ];
 
   system.stateVersion = "26.05";                                    # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
@@ -18,6 +21,10 @@
     settings = {
       experimental-features = [                                     # https://wiki.nixos.org/wiki/Flakes
         "nix-command" "flakes"
+      ];
+
+      trusted-users = [
+        "root" "@wheel"
       ];
 
       # auto-optimise-store = true;
