@@ -126,7 +126,7 @@
       };
     };
 
-    # Librewolf declaration.
+    # Librewolf declaration (declare as package instead).
     # https://nixos.wiki/wiki/Librewolf
     librewolf.enable = false;
 
