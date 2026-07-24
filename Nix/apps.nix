@@ -9,79 +9,21 @@
     #   enableSSHSupport = true;
     # };
 
+    git.enable = true;                          # https://wiki.nixos.org/wiki/Git
+    zsh.enable = true;                          # https://wiki.nixos.org/wiki/Zsh
+    neovim.enable = true;                       # https://nixos.wiki/wiki/Neovim
+    tmux.enable = true;                         # https://nixos.wiki/wiki/Tmux
+    appimage.enable = true;                     # https://wiki.nixos.org/wiki/Appimage
     firefox.enable = true;                      # https://wiki.nixos.org/wiki/Firefox
     hyprland.enable = true;                     # https://wiki.nixos.org/wiki/Hyprland      # https://wiki.hypr.land/Nix
     niri.enable = true;                         # https://wiki.nixos.org/wiki/Niri
-    git.enable = true;                          # https://wiki.nixos.org/wiki/Git
-    mosh.enable = false;                        # https://wiki.nixos.org/wiki/Mosh
-    kdeconnect.enable = false;                  # https://wiki.nixos.org/wiki/KDE_Connect
-    steam.enable = true;                        # https://wiki.nixos.org/wiki/Steam         # https://wiki.nixos.org/wiki/Games
     yazi.enable = false;                        # https://wiki.nixos.org/wiki/Yazi
+    mosh.enable = false;                        # https://wiki.nixos.org/wiki/Mosh
+    foot.enable = true;
+    kdeconnect.enable = false;                  # https://wiki.nixos.org/wiki/KDE_Connect
+    obs-studio.enable = true;                   # https://wiki.nixos.org/wiki/OBS_Studio
 
-    appimage = {                                # https://wiki.nixos.org/wiki/Appimage
-      enable = true;
-      binfmt = true;
-    };
-
-    neovim = {                                  # https://nixos.wiki/wiki/Neovim
-      enable = true;
-      defaultEditor = true;
-    };
-
-    tmux = {                                    # https://nixos.wiki/wiki/Tmux
-      enable = false;
-      clock24 = true;
-    };
-
-    foot = {
-      enable = false;
-      enableBashIntegration = true;
-      enableFishIntegration = true;
-      enableZshIntegration = true;
-    };
-
-    zsh = {                                     # https://wiki.nixos.org/wiki/Zsh
-      enable = false;
-      enableCompletion = true;
-      autosuggestions.enable = true;
-      syntaxHighlighting.enable = true;
-
-      ohMyZsh = {
-        enable = true;
-        theme = "afowler";
-        plugins = [
-          "git"
-          "z"
-        ];
-      };
-
-      shellAliases = {
-        ll = "ls -l";
-        edit = "sudo -e";
-        update = "sudo nixos-rebuild switch";
-      };
-
-      histSize = 10000;
-      histFile = "$HOME/.zsh_history";
-      setOptions = [ "HIST_IGNORE_ALL_DUPS" ];
-    };
-
-    obs-studio = {                              # https://wiki.nixos.org/wiki/OBS_Studio
-      enable = false;
-
-      plugins = with pkgs.obs-studio-plugins; [
-        wlrobs
-        obs-backgroundremoval
-        obs-pipewire-audio-capture
-        obs-vaapi                               # AMD hardware acceleration (optional).
-        obs-gstreamer
-        obs-vkcapture
-        ];
-
-      package = ( pkgs.obs-studio.override {    # Nvidia hardware acceleration (optional).
-        cudaSupport = true;
-      });
-    };
+    steam.enable = true;                        # https://wiki.nixos.org/wiki/Steam         # https://wiki.nixos.org/wiki/Games
   };
 
   environment = {
@@ -97,6 +39,7 @@
       qbittorrent
       # localsend
       # rofi
+      alejandra
       vicinae                                   # https://blog.ricardof.dev/vicinae-the-everything-launcher-for-linux/
       flameshot                                 # https://wiki.nixos.org/wiki/Flameshot
       # grim

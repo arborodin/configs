@@ -13,9 +13,13 @@
       p7zip
       oh-my-zsh
       oh-my-posh
-      # zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.specific
+      inputs.zen-browser.packages."${system}".default
     ];
   };
+
+  imports = [
+    # inputs.zen-browser.homeModules.twilight # default / twilight / beta / beta-unwrapped
+  ];
 
   programs = {
     home-manager.enable = true;
@@ -29,6 +33,8 @@
         };
       };
     };
+
+    # zen-browser.enable = true;
   };
 
   catppuccin = {
@@ -37,3 +43,4 @@
     accent = "blue";
   };
 }
+

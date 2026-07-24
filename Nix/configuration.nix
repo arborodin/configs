@@ -6,7 +6,8 @@
     ./hardware-configuration.nix                                    # Hardware scan. Do not modify!
 
     ./apps.nix                                                      # Standalones.
-    ./apps-unstable.nix                                             # Nightly standalones.
+    ./apps-settings.nix                                             # Standalones settings.
+    ./apps-unstable.nix                                             # Standalones settings for nightly builds.
     # ./mozilla.nix
   ];
 
