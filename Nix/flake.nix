@@ -13,12 +13,14 @@
     helium.url          = "github:schembriaiden/helium-browser-nix-flake";
     alejandra.url       = "github:kamadorueda/alejandra";
     nil.url             = "github:oxalica/nil";
+    nixcord.url         = "github:4evy/nixcord";
+    sidra.url           = "github:wimpysworld/sidra";
   };
 
   outputs = {
     self,
     nixpkgs, nixpkgs-stable, home-manager,
-    catppuccin, zen-browser, helium, alejandra, nil,
+    catppuccin, zen-browser, helium, sidra, alejandra, nil,
     ...
   } @ inputs: let
     systems = [
@@ -31,47 +33,21 @@
     forAllSystems = nixpkgs.lib.genAttrs systems;
   in {
     nixosConfigurations = {
-      idofront = nixpkgs.lib.nixosSystem rec {                            # Define <HOST>.
+      idofront = nixpkgs.lib.nixosSystem rec {                              # Define <HOST>.
         system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
+        specialArgs = { inherit self inputs; };
         modules = [
           ./configuration.nix
 
-          catppuccin.nixosModules.catppuccin
           home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              extraSpecialArgs = {
-                inherit inputs;
-                system = "x86_64-linux";
-              };
-              backupFileExtension = "HMBackup";
-              users = {
-                arborodin = {                                             # Define <USER>.
-                  imports = [
-                    ./home.nix
-                    catppuccin.homeModules.catppuccin
-                  ];
-                };
-              };
-            };
-          }
-          {
-            environment.systemPackages = [ alejandra.defaultPackage.${system} ];
-          }
-        ];
-      };
-    };
+          catppuccin.nixosModules.catppuccin
 
-    homeConfigurations = {
-      "arborodin@idofront" = home-manager.lib.homeManagerConfiguration {  # Define <USER@HOST>.
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        extraSpecialArgs = { inherit inputs; };
-        modules = [
-          ./home.nix
-          catppuccin.homeModules.catppuccin
+          {
+            environment.systemPackages = [
+              # alejandra.defaultPackage.${system}
+              # sidra.packages.${system}.default
+            ];
+          }
         ];
       };
     };

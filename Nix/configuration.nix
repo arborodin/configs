@@ -1,27 +1,45 @@
-                                                                    # Nix kernel file.
-{ config, pkgs, lib, ... }:                                         # For everything OS definitive.
+                                                                                      # Nix kernel file.
+{ config, pkgs, lib, ... }:                                                           # For everything OS definitive.
 
 {
   imports = [
-    ./hardware-configuration.nix                                    # Hardware scan. Do not modify!
+    ./firmware.nix                                                                    # Connect hardware.
 
-    ./apps.nix                                                      # Standalones.
-    ./apps-settings.nix                                             # Standalones settings.
-    ./apps-unstable.nix                                             # Standalones settings for nightly builds.
+    ./apps.nix                                                                        # Standalones.
+    ./apps-settings.nix                                                               # Standalones settings.
+    ./apps-unstable.nix                                                               # Standalones settings for nightly builds.
     # ./mozilla.nix
   ];
 
-  system.stateVersion = "26.05";                                    # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
+  system.stateVersion = "26.05";                                                      # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
 
   nix = {
-    nixPath = [                                                     # Nix schema (default).
+    nixPath = [                                                                       # Nix schema (default).
       "nixos-config=/etc/nixos/configuration.nix"
       "nixpkgs=/nix/var/nix/profiles/per-user/root/channels/nixos"
     ];
 
     settings = {
-      experimental-features = [                                     # https://wiki.nixos.org/wiki/Flakes
+      experimental-features = [                                                       # https://wiki.nixos.org/wiki/Flakes
         "nix-command" "flakes"
+      ];
+
+      substituters = [
+        "https://cache.nixos.org"
+        "https://nixpkgs-wayland.cachix.org"
+        "https://hyprland.cachix.org"
+      ];
+
+      trusted-substituters = [
+        "https://cache.nixos.org"
+        "https://nixpkgs-wayland.cachix.org"
+        "https://hyprland.cachix.org"
+      ];
+
+      trusted-public-keys = [
+        "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+        "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
+        "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       ];
 
       trusted-users = [
@@ -31,7 +49,7 @@
       # auto-optimise-store = true;
     };
 
-    optimise = {                                                    # https://wiki.nixos.org/wiki/Storage_optimization
+    optimise = {                                                                      # https://wiki.nixos.org/wiki/Storage_optimization
       automatic = true;
       dates = [ "00:00" ];
     };
@@ -44,9 +62,10 @@
   };
 
   nixpkgs = {
+    hostPlatform = lib.mkDefault "x86_64-linux";
     config = {
-      # allowUnfree = true;                                         # https://www.fsf.org/about
-      allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ # https://www.gnu.org/philosophy/nonfree-games.html
+      # allowUnfree = true;                                                           # https://www.fsf.org/about
+      allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [                   # https://www.gnu.org/philosophy/nonfree-games.html
         "rpcs3" "steam" "steam-unwrapped"
       ];
     };
@@ -55,7 +74,7 @@
   time.timeZone = "Europe/Rome";
 
   i18n = {
-    defaultLocale = "en_GB.UTF-8";                                  # https://wiki.nixos.org/wiki/Locales
+    defaultLocale = "en_GB.UTF-8";                                                    # https://wiki.nixos.org/wiki/Locales
     extraLocaleSettings = {
       LC_ALL = "en_GB.UTF-8";
     };
@@ -63,19 +82,28 @@
 
   console = {
     keyMap = "us,ru";
-    # font = "Lat2-Terminus16";                                     # https://wiki.nixos.org/wiki/Console_Fonts
+    # font = "Lat2-Terminus16";                                                       # https://wiki.nixos.org/wiki/Console_Fonts
   };
 
   boot = {
-    kernelPackages = pkgs.linuxPackages_latest;                     # Latest Linux kernel.
+    kernelModules = [ "kvm-intel" ];
+    extraModulePackages = [ ];
+    initrd = {
+      kernelModules = [ ];
+      availableKernelModules = [
+        "nvme" "uas" "usb_storage" "usbhid" "sd_mod" "xhci_pci"
+      ];
+    };
 
-    loader = {                                                      # https://wiki.nixos.org/wiki/Bootloader
+    kernelPackages = pkgs.linuxPackages_latest;                                       # Latest Linux kernel.
+
+    loader = {                                                                        # https://wiki.nixos.org/wiki/Bootloader
       efi = {
         canTouchEfiVariables = true;
         efiSysMountPoint = "/boot";
       };
 
-      grub = {                                                      # https://wiki.nixos.org/wiki/GNU_GRUB
+      grub = {                                                                        # https://wiki.nixos.org/wiki/GNU_GRUB
         device = "nodev";
         enable = true;
         efiSupport = true;
@@ -91,53 +119,56 @@
   };
 
   users.users = {
-    "arborodin" = {                                                 # Define <USER>.
+    "arborodin" = {                                                                   # Define <USER>.
       isNormalUser = true;
       description = "♪~";
       extraGroups = [ "wheel" "networkmanager" ];
     };
   };
 
-  networking = {                                                    # https://wiki.nixos.org/wiki/Networking
-    networkmanager = {                                              # https://wiki.nixos.org/wiki/NetworkManager
+  networking = {                                                                      # https://wiki.nixos.org/wiki/Networking
+    networkmanager = {                                                                # https://wiki.nixos.org/wiki/NetworkManager
       enable = true;
       wifi.backend = "iwd";
     };
 
-    firewall = {                                                    # https://wiki.nixos.org/wiki/Firewall
-      enable = true;                                                # Enabled automatically.
-      allowedTCPPorts = [ 80 443 ];                                 # Localhost ports.
+    firewall = {                                                                      # https://wiki.nixos.org/wiki/Firewall
+      enable = true;                                                                  # Enabled automatically.
+      allowedTCPPorts = [ 80 443 ];                                                   # Localhost ports.
     };
 
-    hostName = "idofront";                                          # Define <HOST>.
+    hostName = "idofront";                                                            # Define <HOST>.
   };
 
-  security.rtkit.enable = true;                                     # Realtime scheduling priority (recommended for audio).
+  security.rtkit.enable = true;                                                       # Realtime scheduling priority (recommended for audio).
 
   hardware = {
-    graphics = {
+    graphics = {                                                                      # https://wiki.nixos.org/wiki/Graphics
       enable = true;
       enable32Bit = true;
     };
 
-    bluetooth.enable = true;                                        # https://wiki.nixos.org/wiki/Bluetooth
+    bluetooth = {                                                                     # https://wiki.nixos.org/wiki/Bluetooth
+      enable = true;
+      powerOnBoot = true;
+    };
   };
 
   services = {
-    xserver = {                                                     # https://wiki.nixos.org/wiki/Xorg
-      xkb.layout = "us,ru";                                         # https://wiki.nixos.org/wiki/Keyboard_Layout_Customization
+    xserver = {                                                                       # https://wiki.nixos.org/wiki/Xorg
+      xkb.layout = "us,ru";                                                           # https://wiki.nixos.org/wiki/Keyboard_Layout_Customization
     };
 
     desktopManager = {
-      plasma6.enable = true;                                        # https://wiki.nixos.org/wiki/KDE
+      plasma6.enable = true;                                                          # https://wiki.nixos.org/wiki/KDE
     };
 
     displayManager = {
-      plasma-login-manager.enable = true;                           # https://wiki.nixos.org/wiki/Plasma_Login_Manager
-      # autoLogin.user = "";                                        # Passkey-less login.
+      plasma-login-manager.enable = true;                                             # https://wiki.nixos.org/wiki/Plasma_Login_Manager
+      # autoLogin.user = "";                                                          # Passkey-less login.
     };
 
-    pipewire = {                                                    # https://wiki.nixos.org/wiki/PipeWire
+    pipewire = {                                                                      # https://wiki.nixos.org/wiki/PipeWire
       enable = true;
       alsa.enable = true;
       alsa.support32Bit = true;
@@ -145,17 +176,22 @@
       # jack.enable = true;
     };
 
-    printing.enable = true;                                         # https://wiki.nixos.org/wiki/Printing
-    blueman.enable = true;                                          # Bluetooth Manager.
+    printing.enable = true;                                                           # https://wiki.nixos.org/wiki/Printing
+    blueman.enable = true;                                                            # Bluetooth Manager.
 
-    guix.enable = true;                                             # https://fzakaria.com/2026/06/05/the-guix-nix-abomination-leveraging-guix-derivations-in-nix
-    flatpak.enable = true;                                          # https://wiki.nixos.org/wiki/Flatpak
+    guix.enable = true;                                                               # https://fzakaria.com/2026/06/05/the-guix-nix-abomination-leveraging-guix-derivations-in-nix
+    flatpak.enable = true;                                                            # https://wiki.nixos.org/wiki/Flatpak
 
-    openssh.enable = false;                                         # https://wiki.nixos.org/wiki/SSH
-    tailscale.enable = false;                                       # https://wiki.nixos.org/wiki/Tailscale
-    syncthing = {                                                   # https://wiki.nixos.org/wiki/Syncthing
+    openssh.enable = false;                                                           # https://wiki.nixos.org/wiki/SSH
+    tailscale.enable = false;                                                         # https://wiki.nixos.org/wiki/Tailscale
+    syncthing = {                                                                     # https://wiki.nixos.org/wiki/Syncthing
       enable = true;
       openDefaultPorts = true;
+    };
+    clamav = {                                                                        # https://wiki.nixos.org/wiki/Clamav
+      daemon.enable = true;
+      scanner.enable = true;
+      updater.enable = true;
     };
   };
 }
